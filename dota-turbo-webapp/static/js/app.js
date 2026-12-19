@@ -39,7 +39,9 @@ function hideError() {
 function setLoading(loading) {
   recommendBtn.disabled = loading;
   randomBtn.disabled = loading;
-  recommendBtn.textContent = loading ? "Computing\u2026" : "Recommend items";
+  recommendBtn.innerHTML = loading
+    ? '<span>Computing\u2026</span><b aria-hidden="true">&hellip;</b>'
+    : '<span>Forge build</span><b aria-hidden="true">&rarr;</b>';
 }
 
 function enemyValues() {
@@ -141,13 +143,21 @@ function render(data) {
     + `${data.total_gold.toLocaleString()} gold`;
 
   cardsBox.innerHTML = "";
-  data.build.forEach((pick) => cardsBox.appendChild(buildCard(pick)));
+  data.build.forEach((pick, index) => {
+    const card = buildCard(pick);
+    card.style.animationDelay = `${index * 55}ms`;
+    cardsBox.appendChild(card);
+  });
 
   summaryBox.innerHTML = "";
   if (data.situational.length) {
     summaryBox.appendChild(el("h3", "", "Situational swaps"));
     const row = el("div", "swap-row");
-    data.situational.forEach((pick) => row.appendChild(swapCard(pick)));
+    data.situational.forEach((pick, index) => {
+      const card = swapCard(pick);
+      card.style.animationDelay = `${index * 55}ms`;
+      row.appendChild(card);
+    });
     summaryBox.appendChild(row);
   }
   if (data.uncovered.length) {
